@@ -106,6 +106,10 @@ class AplikasiScamShield:
             return [(aturan, 20), (knn, 50), (gabungan, 40)] + [
                 (s, 50) for s, _ in gabungan._komponen if isinstance(s, StrategiModelSiapPakai)]
 
+        menu_evaluasi = MenuEvaluasi(penilai, metode)
+        menu_hf = MenuModelSiapPakai(gabungan, MODEL_HF_BAWAAN,
+                                     pabrik_model=lambda nama: StrategiModelSiapPakai(
+                                         nama, pembuat_pipeline=pembuat_pipeline))
         menu = Menu("ScamShield - Pemeriksa Pesan Penipuan", [
             MenuPeriksaPesan(),
             MenuPeriksaNomor(),
@@ -116,12 +120,11 @@ class AplikasiScamShield:
                 menu_daftar("Daftar putih nomor telepon", "nomor_putih"),
             ]),
             MenuRiwayat(b.statistik),
-            MenuEvaluasi(penilai, metode),
-            MenuModelSiapPakai(gabungan, MODEL_HF_BAWAAN,
-                               pabrik_model=lambda nama: StrategiModelSiapPakai(
-                                   nama, pembuat_pipeline=pembuat_pipeline)),
+            menu_evaluasi,
+            menu_hf,
         ], kembali="Keluar")
         app = cls(ktx, menu)
+        app.menu_evaluasi, app.menu_hf = menu_evaluasi, menu_hf  # dipakai tampilan GUI
         konsol.cetak(f"Model KNN dilatih dari {len(data.teks_latih)} pesan. "
                      f"Basis nomor: {len(n_hitam)} nomor. Sumber cek nomor: {', '.join(pemeriksa.nama_sumber)}.")
         return app
